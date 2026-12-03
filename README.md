@@ -1,21 +1,39 @@
-### Install SessionManager Plugin
-```
-https://docs.aws.amazon.com/systems-manager/latest/userguide/install-plugin-macos-overview.html
-```
-```
-curl "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/mac_arm64/session-manager-plugin.pkg" -o "session-manager-plugin.pkg"
-```
-```
+# SSM Session Manager Demo without SSM Endpoints Resources
+
+This demo shows how to access private EC2 instances via AWS Systems Manager (SSM) Session Manager without creating SSM interface endpoints.
+
+## How It Works
+
+Instead of routing traffic through private SSM interface endpoints, outbound TCP connections from the EC2 instance go over HTTPS (port 443) to the public SSM endpoint.
+
+### Trade-offs
+
+- **Cost and networking:** You avoid SSM interface endpoint charges, but private EC2 instances require outbound internet access through a NAT Gateway and corresponding route table entries.
+- **Security:** Exposing outbound HTTPS (port 443) to the public internet increases the attack surface compared to [SSM private interface endpoints](https://github.com/p3nguin224/ssm-session-manager-demo).
+- **Simplicity:** Setup is straightforward when a NAT Gateway is already in place, outbound port 443 is allowed in the security group, and the required IAM permissions are attached to the instance profile.
+
+## Architecture Diagram
+
+![Architecture Diagram](assets/Architecture-Diagram.png)
+
+- [View interactive diagram on Excalidraw](https://link.excalidraw.com/l/1TvXUYpGodL/8sVZlBltw9q)
+
+## Install the Session Manager Plugin
+
+Reference: [Install the Session Manager plugin on macOS](https://docs.aws.amazon.com/systems-manager/latest/userguide/install-plugin-macos-overview.html)
+
+```bash
+curl "[https://s3.amazonaws.com/session-manager-downloads/plugin/latest/mac_arm64/session-manager-plugin.pkg](https://s3.amazonaws.com/session-manager-downloads/plugin/latest/mac_arm64/session-manager-plugin.pkg)" -o "session-manager-plugin.pkg"
+
 sudo installer -pkg session-manager-plugin.pkg -target /
-
 sudo ln -s /usr/local/sessionmanagerplugin/bin/session-manager-plugin /usr/local/bin/session-manager-plugin
-```
-```
-rm -rf session-manager-plugin.pkg 
+
+rm -rf session-manager-plugin.pkg
 ```
 
-### Terraform Outputs
-```
+## Terraform Outputs
+
+```hcl
 Outputs:
 
 instance_ids = {
@@ -36,9 +54,11 @@ vpc_endpoints = {
 }
 ```
 
-## To Connect to your private EC2 instances
-### To connect to private instance 01
-```
+## Connect to Private EC2 Instances
+
+### Private Instance 01
+
+```shell
 $ aws ssm start-session --target i-0dc8645c2ba4013ac
 
 Starting session with SessionId: sai@hellocloud.io-7u95alc4od36lkd9hi7rk4xku4
@@ -58,13 +78,13 @@ $ ip addr
 $ hostname
 ip-10-0-253-25
 ```
-### To connect to private instance 02
-```
+
+### Private Instance 02
+
+```shell
 $ aws ssm start-session --target i-039a8df4d71a26720
 
 Starting session with SessionId: sai.linnthu@hashicorp.com-6fenrzlcba4qvag3ecg9gnipxi
-$ 
-$ 
 $ ip addr
 1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
     link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00

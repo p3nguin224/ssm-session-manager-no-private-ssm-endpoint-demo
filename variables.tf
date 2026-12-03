@@ -3,6 +3,11 @@ variable "region" {
   default     = "ap-southeast-1"
 }
 
+variable "aws_profile" {
+  description = "The AWS Profile to use"
+  type        = string
+}
+
 #############################################################
 # Frontend VPC Variables
 #############################################################
